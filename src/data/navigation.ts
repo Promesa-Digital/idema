@@ -16,7 +16,6 @@ export const mainNavLinks: NavLink[] = [
 ]
 
 export const accederDropdown: DropdownItem[] = [
-  { label: 'Mi cuenta de alumno', href: '/alumno/login', icon: 'FaUserCircle' },
   { label: 'Oferta Educativa', href: '/programas-de-estudio', icon: 'FaSitemap' },
   { label: 'Noticias IDEMA', href: 'https://noticias.idema.edu.pe/', icon: 'FaNewspaper', external: true },
   { label: 'Campus Virtual', href: 'https://aprende.instituto-idema.org/', icon: 'FaGraduationCap', external: true },
