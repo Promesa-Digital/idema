@@ -152,7 +152,7 @@ export default function NoticiasPage() {
             className="text-center mt-12"
           >
             <a
-              href="https://website.instituto-idema.org/"
+              href="https://noticias.idema.edu.pe/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-primary to-dark text-white font-semibold rounded-full hover:shadow-lg hover:shadow-primary/30 transition-all duration-300 hover:-translate-y-1"

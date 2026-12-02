@@ -257,7 +257,7 @@ export default function ServicioPage() {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a href="https://wa.me/?text=Hola,%20me%20interesa%20obtener%20más%20información%20sobre%20el%20servicio%20de%20" target="_blank" rel="noopener noreferrer">
+              <a href="https://wa.me/51973166018?text=Hola,%20me%20interesa%20obtener%20más%20información%20sobre%20el%20servicio%20de%20" target="_blank" rel="noopener noreferrer">
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}

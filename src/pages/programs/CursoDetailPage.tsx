@@ -259,7 +259,7 @@ export default function CursoDetailPage() {
                       <FaShoppingCart className="text-lg" /> Agregar al Carrito
                     </motion.button>
 
-                    <a href={`https://wa.me/?text=${encodeURIComponent(curso.whatsappMessage || 'Hola, me interesa este curso')}`}
+                    <a href={`https://wa.me/51973166018?text=${encodeURIComponent(curso.whatsappMessage || 'Hola, me interesa este curso')}`}
                       target="_blank" rel="noopener noreferrer" className="block">
                       <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                         className="w-full py-4 bg-whatsapp text-white font-bold rounded-xl flex items-center justify-center gap-3 hover:shadow-lg hover:shadow-whatsapp/30 transition-all duration-300">

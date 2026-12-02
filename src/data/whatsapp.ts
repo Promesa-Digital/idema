@@ -1,8 +1,7 @@
 import type { WhatsAppRep } from '../types'
 
 export const whatsappReps: WhatsAppRep[] = [
-  { name: 'RODOLFO', phone: '51969360623', probability: 0.5 },
-  { name: 'TATIANA', phone: '51961768262', probability: 0.5 },
+  { name: 'IDEMA', phone: '51973166018', probability: 1 },
 ]
 
 const ASSIGNED_REP_STORAGE_KEY = 'idema_assigned_whatsapp_rep'

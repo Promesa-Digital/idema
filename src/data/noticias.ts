@@ -8,7 +8,7 @@ export const noticias: Noticia[] = [
     summary:
       'Lee la noticia completa en el blog institucional de IDEMA.',
     image: 'https://website.instituto-idema.org/sites/default/files/styles/max_325x325/public/2026-10/seminario_agro.png?itok=v9A6qAm3',
-    externalUrl: 'https://website.instituto-idema.org/node/326',
+    externalUrl: 'https://noticias.idema.edu.pe/node/326',
   },
   {
     slug: 'noticia-325',
@@ -17,7 +17,7 @@ export const noticias: Noticia[] = [
     summary:
       'La participación de nuestras estudiantes reafirma el compromiso institucional con el bienestar emocional y la formación integral. Hoy, 9 de octubre de 2026, nuestras estudiantes del Instituto Idema participaron en el Pasacalle por el Día de la Salud Mental…',
     image: 'https://website.instituto-idema.org/sites/default/files/styles/max_325x325/public/2026-10/WhatsApp%20Image%202026-10-09%20at%2011.17.55%20AM.jpeg?itok=KEkhrn7c',
-    externalUrl: 'https://website.instituto-idema.org/node/325',
+    externalUrl: 'https://noticias.idema.edu.pe/node/325',
   },
   {
     slug: 'noticia-324',
@@ -26,7 +26,7 @@ export const noticias: Noticia[] = [
     summary:
       'Lee la noticia completa en el blog institucional de IDEMA.',
     image: 'https://website.instituto-idema.org/sites/default/files/styles/max_325x325/public/2026-10/8%20de%20octubre_0.jpeg?itok=CfBJukU6',
-    externalUrl: 'https://website.instituto-idema.org/node/324',
+    externalUrl: 'https://noticias.idema.edu.pe/node/324',
   },
   {
     slug: 'noticia-322',
@@ -35,7 +35,7 @@ export const noticias: Noticia[] = [
     summary:
       'Lee la noticia completa en el blog institucional de IDEMA.',
     image: 'https://website.instituto-idema.org/sites/default/files/styles/max_325x325/public/2026-10/calendario_midagri_octubre_01.jpg?itok=WFae3GiW',
-    externalUrl: 'https://website.instituto-idema.org/node/322',
+    externalUrl: 'https://noticias.idema.edu.pe/node/322',
   },
   {
     slug: 'noticia-321',
@@ -44,7 +44,7 @@ export const noticias: Noticia[] = [
     summary:
       'Lee la noticia completa en el blog institucional de IDEMA.',
     image: 'https://website.instituto-idema.org/sites/default/files/styles/max_325x325/public/2026-10/1.jpg?itok=kag18Kf0',
-    externalUrl: 'https://website.instituto-idema.org/node/321',
+    externalUrl: 'https://noticias.idema.edu.pe/node/321',
   },
   {
     slug: 'noticia-320',
@@ -53,6 +53,6 @@ export const noticias: Noticia[] = [
     summary:
       'Lee la noticia completa en el blog institucional de IDEMA.',
     image: 'https://website.instituto-idema.org/sites/default/files/styles/max_325x325/public/2026-10/salon_de_las_flores_midagri_01.jpg?itok=n_3PwmIi',
-    externalUrl: 'https://website.instituto-idema.org/node/320',
+    externalUrl: 'https://noticias.idema.edu.pe/node/320',
   },
 ]

@@ -18,7 +18,7 @@ export const mainNavLinks: NavLink[] = [
 export const accederDropdown: DropdownItem[] = [
   { label: 'Mi cuenta de alumno', href: '/alumno/login', icon: 'FaUserCircle' },
   { label: 'Oferta Educativa', href: '/programas-de-estudio', icon: 'FaSitemap' },
-  { label: 'Noticias IDEMA', href: 'https://website.instituto-idema.org/', icon: 'FaNewspaper', external: true },
+  { label: 'Noticias IDEMA', href: 'https://noticias.idema.edu.pe/', icon: 'FaNewspaper', external: true },
   { label: 'Campus Virtual', href: 'https://aprende.instituto-idema.org/', icon: 'FaGraduationCap', external: true },
   { label: 'Biblioteca Virtual', href: 'https://books.instituto-idema.org/', icon: 'FaBook', external: true },
   { label: 'Bolsa de Trabajo', href: 'https://jobs.instituto-idema.org/', icon: 'FaBriefcase', external: true },
@@ -62,7 +62,7 @@ export const footerLinks = {
     { label: 'Bolsa de Trabajo', href: 'https://jobs.instituto-idema.org', external: true },
     { label: 'Medios de Pago', href: '/servicios/medios-pago' },
     { label: 'Preguntas Frecuentes', href: '/faq' },
-    { label: 'Noticias y Eventos', href: 'https://website.instituto-idema.org/', external: true },
+    { label: 'Noticias y Eventos', href: 'https://noticias.idema.edu.pe/', external: true },
   ],
   social: [
     { label: 'Facebook', href: 'https://www.facebook.com/IdemaInstituto', icon: 'FaFacebookF' },
