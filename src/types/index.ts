@@ -8,6 +8,12 @@ export interface MallaCurricular {
   courses: string[]
 }
 
+export interface ConceptoPagoTarjeta {
+  id: string
+  monto: number
+  descripcion: string
+}
+
 export interface Carrera {
   slug: string
   title: string

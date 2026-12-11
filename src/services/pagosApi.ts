@@ -1,0 +1,77 @@
+import { apiRequest } from '@/services/apiClient'
+import type { ConceptoPagoTarjeta } from '@/types'
+
+export interface OrdenPago {
+  id: string
+  estado: 'pendiente' | 'pagada' | 'fallida' | 'anulada' | 'conciliada' | 'pendiente_confirmacion'
+  motivo_anulacion: string | null
+}
+
+export interface AlumnoRegistro {
+  nombres: string
+  apellido_paterno: string
+  dni: string
+  correo: string
+  telefono: string
+  password: string
+  consentimiento: boolean
+}
+
+interface ProgramaPublico {
+  id: string
+  slug: string
+  nombre: string
+  tipo: string
+}
+
+interface ConceptoPublico {
+  id: string
+  programa_id: string | null
+  tipo: string
+  monto: string
+  monto_final?: string | null
+  descripcion: string | null
+}
+
+export function loginAlumno(correo: string, password: string): Promise<{ access_token: string }> {
+  return apiRequest('/api/v1/auth/login/alumno', { method: 'POST', body: { correo, password } })
+}
+
+export function registrarAlumno(data: AlumnoRegistro): Promise<unknown> {
+  return apiRequest('/api/v1/auth/registro/alumno', { method: 'POST', body: data })
+}
+
+export function obtenerOrden(id: string, token: string): Promise<OrdenPago> {
+  return apiRequest(`/api/v1/ordenes/${encodeURIComponent(id)}`, { token })
+}
+
+export function crearOrdenTarjeta(conceptoId: string, tokenCulqi: string, token: string): Promise<OrdenPago> {
+  return apiRequest('/api/v1/ordenes/', {
+    method: 'POST',
+    body: { concepto_id: conceptoId, medio_pago: 'tarjeta', token_culqi: tokenCulqi },
+    token,
+  })
+}
+
+/** Cursos que se pueden pagar con tarjeta, por slug. */
+export async function cargarConceptosTarjeta(): Promise<Record<string, ConceptoPagoTarjeta>> {
+  const [programas, conceptos] = await Promise.all([
+    apiRequest<ProgramaPublico[]>('/api/v1/programas/publicos'),
+    apiRequest<ConceptoPublico[]>('/api/v1/conceptos-cobro/publicos'),
+  ])
+  const porSlug: Record<string, ConceptoPagoTarjeta> = {}
+  for (const programa of programas) {
+    if (programa.tipo !== 'curso') continue
+    const propios = conceptos.filter((concepto) => concepto.programa_id === programa.id)
+    // Con matrícula aparte hay dos cobros; este pago cubre solo uno.
+    if (propios.some((concepto) => concepto.tipo === 'matricula')) continue
+    const curso = propios.find((concepto) => concepto.tipo === 'curso')
+    if (!curso) continue
+    porSlug[programa.slug] = {
+      id: curso.id,
+      monto: Number(curso.monto_final || curso.monto),
+      descripcion: curso.descripcion || programa.nombre,
+    }
+  }
+  return porSlug
+}
