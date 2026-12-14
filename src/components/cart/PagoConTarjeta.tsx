@@ -7,7 +7,7 @@ import { useCulqi } from '@/hooks/useCulqi'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
 import { crearOrdenTarjeta, loginAlumno, obtenerOrden, registrarAlumno } from '@/services/pagosApi'
-import type { OrdenPago } from '@/services/pagosApi'
+import type { MedioCulqi, OrdenPago } from '@/services/pagosApi'
 import type { ConceptoPagoTarjeta } from '@/types'
 
 interface PagoConTarjetaProps {
@@ -17,6 +17,8 @@ interface PagoConTarjetaProps {
 }
 
 const MENSAJE_INCIERTO = 'No pudimos confirmar si el pago se realizó. No vuelvas a pagar: escríbenos por WhatsApp al 973 166 018 para verificarlo.'
+// Culqi no acepta pagos con Yape por encima de S/ 2000.
+const YAPE_MAXIMO = 2000
 const MENSAJE_APROBADO = 'Pago aprobado. En unos minutos te llega a tu correo el acceso al aula virtual.'
 
 export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTarjetaProps) {
@@ -27,6 +29,7 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
     nombres: '', apellido_paterno: '', dni: '', correo: '', telefono: '', password: '', consentimiento: false,
   })
   const [token, setToken] = useState('')
+  const [medio, setMedio] = useState<MedioCulqi>('tarjeta')
   const [autenticando, setAutenticando] = useState(false)
   const [procesando, setProcesando] = useState(false)
   const [aprobado, setAprobado] = useState(false)
@@ -63,14 +66,14 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
     }
   }
 
-  const cobrar = async (tokenAlumno: string, tokenCulqi: string) => {
+  const cobrar = async (tokenAlumno: string, tokenCulqi: string, medioPago: MedioCulqi) => {
     if (procesandoRef.current || tokensEnviados.current.has(tokenCulqi)) return
     tokensEnviados.current.add(tokenCulqi)
     procesandoRef.current = true
     setProcesando(true)
     setError('')
     try {
-      mostrarResultado(await crearOrdenTarjeta(concepto.id, tokenCulqi, tokenAlumno))
+      mostrarResultado(await crearOrdenTarjeta(concepto.id, tokenCulqi, tokenAlumno, medioPago))
     } catch (caughtError) {
       // Sin respuesta clara el cargo pudo hacerse: reintentar cobraría dos veces.
       if (caughtError instanceof ApiError && caughtError.status >= 400 && caughtError.status < 500) {
@@ -99,11 +102,12 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
         description: concepto.descripcion,
         currency: 'PEN',
         amount,
-        onSuccess: (culqiToken) => { void cobrar(tokenAlumno, culqiToken.id) },
+        metodo: medio,
+        onSuccess: (culqiToken) => { void cobrar(tokenAlumno, culqiToken.id, medio) },
         onError: setError,
       })
     } catch {
-      setError('No se pudo abrir el pago con tarjeta. Inténtalo nuevamente.')
+      setError(`No se pudo abrir el pago con ${medio === 'yape' ? 'Yape' : 'tarjeta'}. Inténtalo nuevamente.`)
     }
   }
 
@@ -159,13 +163,19 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
   }
 
   return (
-    <Modal isOpen title="Pagar con tarjeta" onClose={() => { if (!ocupado) onClose() }} closeOnBackdrop={!ocupado}>
+    <Modal isOpen title={medio === 'yape' ? 'Pagar con Yape' : 'Pagar con tarjeta'} onClose={() => { if (!ocupado) onClose() }} closeOnBackdrop={!ocupado}>
       <div className="space-y-5 text-deep">
         <div>
           <p className="font-semibold">{concepto.descripcion}</p>
           <p className="text-lg font-bold">S/ {concepto.monto.toFixed(2)}</p>
           <p className="text-sm text-slate-600">Pago de un curso para un alumno.</p>
         </div>
+        {!aprobado && !pendiente && (
+          <div className="flex gap-2" role="group" aria-label="Medio de pago">
+            <Button variant={medio === 'tarjeta' ? 'secondary' : 'ghost'} aria-pressed={medio === 'tarjeta'} disabled={ocupado} onClick={() => setMedio('tarjeta')}>Tarjeta</Button>
+            <Button variant={medio === 'yape' ? 'secondary' : 'ghost'} aria-pressed={medio === 'yape'} disabled={ocupado || concepto.monto > YAPE_MAXIMO} onClick={() => setMedio('yape')}>Yape</Button>
+          </div>
+        )}
         {aprobado ? (
           <>
             <p ref={mensajeRef} tabIndex={-1} role="status" className="rounded-lg bg-green-50 p-4 text-green-800">{MENSAJE_APROBADO}</p>
@@ -173,7 +183,7 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
           </>
         ) : (
           <>
-            <p className="text-sm font-semibold">{token ? '2. Pago con tarjeta' : '1. Datos del alumno'}</p>
+            <p className="text-sm font-semibold">{token ? `2. Pago con ${medio === 'yape' ? 'Yape' : 'tarjeta'}` : '1. Datos del alumno'}</p>
             {error && <p ref={errorRef} tabIndex={-1} role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
             {!token ? (
               <form onSubmit={autenticar} className="space-y-4" aria-busy={autenticando}>
@@ -204,9 +214,9 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
               </form>
             ) : !incierto && (
               <div className="space-y-4" aria-busy={procesando}>
-                <p className="text-sm">{pendiente ? 'Consulta el estado de tu pago.' : 'Ingresa los datos de tu tarjeta en la ventana de Culqi. Si la cerraste, puedes volver a abrirla.'}</p>
+                <p className="text-sm">{pendiente ? 'Consulta el estado de tu pago.' : `${medio === 'yape' ? 'Ingresa tu celular y el código de aprobación de tu app Yape' : 'Ingresa los datos de tu tarjeta'} en la ventana de Culqi. Si la cerraste, puedes volver a abrirla.`}</p>
                 <Button fullWidth isLoading={procesando} onClick={() => { if (pendiente) void consultarEstado(); else abrirCheckout(token) }}>
-                  {procesando ? 'Procesando pago...' : pendiente ? 'Consultar estado' : 'Pagar con tarjeta'}
+                  {procesando ? 'Procesando pago...' : pendiente ? 'Consultar estado' : medio === 'yape' ? 'Pagar con Yape' : 'Pagar con tarjeta'}
                 </Button>
               </div>
             )}

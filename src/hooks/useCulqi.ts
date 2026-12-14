@@ -22,6 +22,7 @@ interface CulqiPaymentConfig {
   currency?: string
   amount: number // in cents (S/.150 = 15000)
   description?: string
+  metodo?: 'tarjeta' | 'yape'
   onSuccess?: (token: { id: string; email: string }) => void
   onError?: (error: string) => void
 }
@@ -86,8 +87,8 @@ export function useCulqi() {
     window.Culqi.options({
       lang: 'es',
       paymentMethods: {
-        tarjeta: true,
-        yape: false,
+        tarjeta: config.metodo !== 'yape',
+        yape: config.metodo === 'yape',
         bancaMovil: false,
         agente: false,
         billetera: false,
