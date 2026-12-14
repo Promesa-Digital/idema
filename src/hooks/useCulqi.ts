@@ -33,7 +33,6 @@ export function useCulqi() {
   const callbackRef = useRef<CulqiPaymentConfig | null>(null)
 
   useEffect(() => {
-    // Load Culqi script dynamically if not already present
     if (!document.getElementById('culqi-script')) {
       const script = document.createElement('script')
       script.id = 'culqi-script'
@@ -42,25 +41,34 @@ export function useCulqi() {
     }
 
     window.culqi = () => {
+      const config = callbackRef.current
+      if (!config) return
       if (window.Culqi.token) {
         const token = window.Culqi.token
-        addToast('success', '¡Pago procesado!', `Tu pago ha sido registrado correctamente. Token: ${token.id.slice(0, 8)}...`)
-        callbackRef.current?.onSuccess?.(token)
+        callbackRef.current = null
+        window.Culqi.close()
+        config.onSuccess?.(token)
       } else if (window.Culqi.error) {
         const errorMsg = window.Culqi.error.user_message || 'Error al procesar el pago'
+        callbackRef.current = null
+        window.Culqi.close()
         addToast('error', 'Error en el pago', errorMsg)
-        callbackRef.current?.onError?.(errorMsg)
+        config.onError?.(errorMsg)
       }
     }
 
     return () => {
+      callbackRef.current = null
+      window.Culqi?.close()
       window.culqi = () => {}
     }
   }, [addToast])
 
   const openCheckout = useCallback((config: CulqiPaymentConfig) => {
-    if (!window.Culqi) {
-      addToast('error', 'Error', 'El sistema de pagos no está disponible. Intenta recargar la página.')
+    if (!window.Culqi || !CULQI_PUBLIC_KEY) {
+      const message = 'El sistema de pagos no está disponible. Intenta recargar la página.'
+      addToast('error', 'Error', message)
+      config.onError?.(message)
       return
     }
 
@@ -77,6 +85,14 @@ export function useCulqi() {
 
     window.Culqi.options({
       lang: 'es',
+      paymentMethods: {
+        tarjeta: true,
+        yape: false,
+        bancaMovil: false,
+        agente: false,
+        billetera: false,
+        cuotealo: false,
+      },
       style: {
         logo: 'https://idema.edu.pe/assets/img/idemaNEWLOGO2026.png',
         bannerColor: '#10323F',

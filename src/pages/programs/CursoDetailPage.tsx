@@ -4,7 +4,8 @@ import { Helmet } from 'react-helmet-async'
 import { motion, AnimatePresence } from 'framer-motion'
 import { FaCheck, FaClock, FaBook, FaCertificate, FaCalendar, FaWhatsapp, FaEnvelope, FaCreditCard, FaShieldAlt, FaShoppingCart, FaUniversity, FaChevronUp } from 'react-icons/fa'
 import { cursos } from '../../data/programs/cursos'
-import { useCulqi } from '../../hooks/useCulqi'
+import { useConceptosTarjeta } from '../../hooks/useConceptosTarjeta'
+import PagoConTarjeta from '../../components/cart/PagoConTarjeta'
 import { useCart } from '../../context/CartContext'
 
 const paymentMethods = [
@@ -18,7 +19,8 @@ const paymentMethods = [
 export default function CursoDetailPage() {
   const { slug } = useParams<{ slug: string }>()
   const curso = cursos.find(c => c.slug === slug)
-  useCulqi()
+  const concepto = useConceptosTarjeta()[slug ?? '']
+  const [pagandoConTarjeta, setPagandoConTarjeta] = useState(false)
   const { addItem } = useCart()
   const [showPaymentMethods, setShowPaymentMethods] = useState(false)
 
@@ -42,6 +44,10 @@ export default function CursoDetailPage() {
   const priceCents = priceNumber * 100
 
   const handlePaymentClick = () => {
+    if (concepto) {
+      setPagandoConTarjeta(true)
+      return
+    }
     if (curso.culqiLink) {
       window.open(curso.culqiLink, '_blank', 'noopener,noreferrer')
       return
@@ -205,8 +211,8 @@ export default function CursoDetailPage() {
                           onClick={handlePaymentClick}
                           className="w-full py-4 bg-gradient-to-r from-primary to-accent text-white font-bold rounded-xl flex items-center justify-center gap-3 hover:shadow-lg hover:shadow-primary/30 transition-all duration-300">
                           <FaCreditCard className="text-lg" />
-                          {curso.culqiLink ? 'Pagar con Culqi' : 'Medios de Pago'}
-                          {!curso.culqiLink && (
+                          {concepto ? 'Pagar con tarjeta' : curso.culqiLink ? 'Pagar con Culqi' : 'Medios de Pago'}
+                          {!concepto && !curso.culqiLink && (
                             <motion.span animate={{ rotate: showPaymentMethods ? 0 : 180 }} transition={{ duration: 0.2 }}>
                               <FaChevronUp className="text-sm" />
                             </motion.span>
@@ -284,6 +290,9 @@ export default function CursoDetailPage() {
           </div>
         </div>
       </div>
+      {pagandoConTarjeta && concepto && (
+        <PagoConTarjeta key={concepto.id} concepto={concepto} onClose={() => setPagandoConTarjeta(false)} />
+      )}
     </>
   )
 }
