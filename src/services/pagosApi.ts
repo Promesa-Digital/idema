@@ -45,10 +45,12 @@ export function obtenerOrden(id: string, token: string): Promise<OrdenPago> {
   return apiRequest(`/api/v1/ordenes/${encodeURIComponent(id)}`, { token })
 }
 
-export function crearOrdenTarjeta(conceptoId: string, tokenCulqi: string, token: string): Promise<OrdenPago> {
+export type MedioCulqi = 'tarjeta' | 'yape'
+
+export function crearOrdenTarjeta(conceptoId: string, tokenCulqi: string, token: string, medioPago: MedioCulqi = 'tarjeta'): Promise<OrdenPago> {
   return apiRequest('/api/v1/ordenes/', {
     method: 'POST',
-    body: { concepto_id: conceptoId, medio_pago: 'tarjeta', token_culqi: tokenCulqi },
+    body: { concepto_id: conceptoId, medio_pago: medioPago, token_culqi: tokenCulqi },
     token,
   })
 }
