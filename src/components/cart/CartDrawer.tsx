@@ -194,7 +194,7 @@ export default function CartDrawer() {
                               className="w-full mt-3 py-2.5 bg-gradient-to-r from-primary to-accent text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-primary/30 transition-all duration-300"
                             >
                               <FaCreditCard className="text-sm" />
-                              {conceptos[item.product.slug] ? 'Pagar con tarjeta' : 'Pagar con Culqi'}
+                              {conceptos[item.product.slug] ? 'Pagar con tarjeta o Yape' : 'Pagar con Culqi'}
                             </motion.button>
                           )}
                         </motion.div>
