@@ -122,6 +122,19 @@ describe('PagoConTarjeta', () => {
     expect(abrir).not.toHaveBeenCalled()
   })
 
+  it('envía el enlace para recuperar la contraseña', async () => {
+    const ruta = 'POST /api/v1/auth/password/solicitar'
+    respuestas[ruta] = [[200, { mensaje: 'Recibirás las instrucciones.' }]]
+    montar()
+    await userEvent.click(screen.getByRole('button', { name: 'Ya tengo cuenta' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Olvidé mi contraseña' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('Escribe tu correo')
+    await userEvent.type(screen.getByLabelText(/Correo/), 'Ana@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Olvidé mi contraseña' }))
+    expect((await screen.findByRole('status')).textContent).toBe('Recibirás las instrucciones.')
+    expect(llamadas.find((l) => l.ruta === ruta)?.body).toEqual({ correo: 'ana@example.com' })
+  })
+
   it('no abre Culqi si el alumno salió durante el inicio de sesión', async () => {
     let responder!: (r: Response) => void
     vi.stubGlobal('fetch', vi.fn((path: string) => path.endsWith('/login/alumno')

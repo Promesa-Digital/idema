@@ -43,6 +43,18 @@ export function registrarAlumno(data: AlumnoRegistro): Promise<unknown> {
   return apiRequest('/api/v1/auth/registro/alumno', { method: 'POST', body: data })
 }
 
+export function solicitarRecuperacion(correo: string): Promise<{ mensaje: string }> {
+  return apiRequest('/api/v1/auth/password/solicitar', { method: 'POST', body: { correo } })
+}
+
+export function restablecerPassword(token: string, passwordNueva: string): Promise<{ mensaje: string }> {
+  return apiRequest('/api/v1/auth/password/restablecer', { method: 'POST', body: { token, password_nueva: passwordNueva } })
+}
+
+export function verificarCorreo(token: string): Promise<{ mensaje: string }> {
+  return apiRequest('/api/v1/auth/correo/verificar', { method: 'POST', body: { token } })
+}
+
 export function obtenerOrden(id: string, token: string): Promise<OrdenPago> {
   return apiRequest(`/api/v1/ordenes/${encodeURIComponent(id)}`, { token })
 }
