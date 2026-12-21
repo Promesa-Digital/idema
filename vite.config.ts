@@ -11,6 +11,7 @@ export default defineConfig({
   },
   server: {
     proxy: {
+      '/api/v1': 'http://localhost:8000',
       '/api/noticias': {
         target: 'https://idema.edu.pe',
         changeOrigin: true,

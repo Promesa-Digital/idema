@@ -4,6 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { FaTimes, FaTrash, FaMinus, FaPlus, FaShoppingCart, FaWhatsapp, FaCheckCircle, FaCreditCard } from 'react-icons/fa'
 import { MdArrowBack, MdSend } from 'react-icons/md'
 import { useCart } from '../../context/CartContext'
+import { useConceptosTarjeta } from '../../hooks/useConceptosTarjeta'
+import PagoConTarjeta from './PagoConTarjeta'
+import type { ConceptoPagoTarjeta } from '../../types'
 
 type Step = 'cart' | 'form' | 'success'
 
@@ -32,6 +35,8 @@ const paymentMethods = [
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, clearCart, totalPrice, totalItems } = useCart()
+  const conceptos = useConceptosTarjeta(items.length > 0)
+  const [pagoTarjeta, setPagoTarjeta] = useState<{ concepto: ConceptoPagoTarjeta; identifier: string } | null>(null)
 
   const [step, setStep] = useState<Step>('cart')
   const [sending, setSending] = useState(false)
@@ -178,14 +183,18 @@ export default function CartDrawer() {
                             </div>
                             <span className="font-bold text-deep">S/.{(item.price * item.quantity).toFixed(2)}</span>
                           </div>
-                          {item.product.culqiLink && (
+                          {(conceptos[item.product.slug] || item.product.culqiLink) && (
                             <motion.button
                               whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                              onClick={() => window.open(item.product.culqiLink, '_blank', 'noopener,noreferrer')}
+                              onClick={() => {
+                                const concepto = conceptos[item.product.slug]
+                                if (concepto) setPagoTarjeta({ concepto, identifier: `${item.product.slug}|${item.modality ?? ''}` })
+                                else window.open(item.product.culqiLink, '_blank', 'noopener,noreferrer')
+                              }}
                               className="w-full mt-3 py-2.5 bg-gradient-to-r from-primary to-accent text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-primary/30 transition-all duration-300"
                             >
                               <FaCreditCard className="text-sm" />
-                              Pagar con Culqi
+                              {conceptos[item.product.slug] ? 'Pagar con tarjeta o Yape' : 'Pagar con Culqi'}
                             </motion.button>
                           )}
                         </motion.div>
@@ -326,6 +335,17 @@ export default function CartDrawer() {
             )}
           </motion.div>
         </>
+      )}
+      {pagoTarjeta && (
+        <PagoConTarjeta
+          key={pagoTarjeta.concepto.id}
+          concepto={pagoTarjeta.concepto}
+          onClose={() => setPagoTarjeta(null)}
+          onPaid={() => {
+            const item = items.find((i) => `${i.product.slug}|${i.modality ?? ''}` === pagoTarjeta.identifier)
+            if (item) updateQuantity(pagoTarjeta.identifier, item.quantity - 1)
+          }}
+        />
       )}
     </AnimatePresence>
   )
