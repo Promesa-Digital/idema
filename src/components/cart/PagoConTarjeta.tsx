@@ -6,7 +6,7 @@ import Modal from '@/components/ui/Modal'
 import { useCulqi } from '@/hooks/useCulqi'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
-import { crearOrdenTarjeta, loginAlumno, obtenerOrden, registrarAlumno } from '@/services/pagosApi'
+import { buscarOrdenSinResolver, crearOrdenTarjeta, loginAlumno, obtenerOrden, registrarAlumno } from '@/services/pagosApi'
 import type { MedioCulqi, OrdenPago } from '@/services/pagosApi'
 import type { ConceptoPagoTarjeta } from '@/types'
 
@@ -19,6 +19,7 @@ interface PagoConTarjetaProps {
 const MENSAJE_INCIERTO = 'No pudimos confirmar si el pago se realizó. No vuelvas a pagar: escríbenos por WhatsApp al 973 166 018 para verificarlo.'
 // Culqi no acepta pagos con Yape por encima de S/ 2000.
 const YAPE_MAXIMO = 2000
+const MENSAJE_SESION = 'Tu sesión venció. Vuelve a ingresar para continuar.'
 const MENSAJE_APROBADO = 'Pago aprobado. En unos minutos te llega a tu correo el acceso al aula virtual.'
 
 export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTarjetaProps) {
@@ -38,10 +39,16 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
   const [error, setError] = useState('')
   const autenticandoRef = useRef(false)
   const procesandoRef = useRef(false)
+  const montadoRef = useRef(false)
   const tokensEnviados = useRef(new Set<string>())
   const mensajeRef = useRef<HTMLParagraphElement>(null)
   const errorRef = useRef<HTMLParagraphElement>(null)
   const ocupado = autenticando || procesando
+
+  useEffect(() => {
+    montadoRef.current = true
+    return () => { montadoRef.current = false }
+  }, [])
 
   useEffect(() => {
     if (error) errorRef.current?.focus()
@@ -52,7 +59,7 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
   }, [aprobado])
 
   const mostrarResultado = (orden: OrdenPago) => {
-    if (orden.estado === 'pagada') {
+    if (orden.estado === 'pagada' || orden.estado === 'conciliada') {
       setPendiente(null)
       setAprobado(true)
       addToast('success', 'Pago aprobado', MENSAJE_APROBADO)
@@ -60,10 +67,21 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
     } else if (orden.estado === 'pendiente' || orden.estado === 'pendiente_confirmacion') {
       setPendiente(orden)
       setError(orden.motivo_anulacion || 'Tu pago está pendiente de confirmación. Consulta su estado antes de volver a pagar.')
-    } else {
+    } else if (orden.estado === 'fallida' || orden.estado === 'anulada') {
       setPendiente(null)
       setError(orden.motivo_anulacion || 'El pago no fue aprobado. Puedes intentarlo nuevamente.')
+    } else {
+      setIncierto(true)
+      setError(MENSAJE_INCIERTO)
     }
+  }
+
+  const sesionVencida = (caughtError: unknown) => {
+    if (!(caughtError instanceof ApiError) || caughtError.status !== 401) return false
+    setToken('')
+    setModo('existente')
+    setError(MENSAJE_SESION)
+    return true
   }
 
   const cobrar = async (tokenAlumno: string, tokenCulqi: string, medioPago: MedioCulqi) => {
@@ -73,8 +91,9 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
     setProcesando(true)
     setError('')
     try {
-      mostrarResultado(await crearOrdenTarjeta(concepto.id, tokenCulqi, tokenAlumno, medioPago))
+      mostrarResultado(await crearOrdenTarjeta(concepto, tokenCulqi, tokenAlumno, medioPago))
     } catch (caughtError) {
+      if (sesionVencida(caughtError)) return
       // Sin respuesta clara el cargo pudo hacerse: reintentar cobraría dos veces.
       if (caughtError instanceof ApiError && caughtError.status >= 400 && caughtError.status < 500) {
         setError(caughtError.message)
@@ -138,7 +157,12 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
       const session = await loginAlumno(correo, form.password)
       setToken(session.access_token)
       setForm((current) => ({ ...current, password: '' }))
-      abrirCheckout(session.access_token)
+      const previa = pendiente
+        ? await obtenerOrden(pendiente.id, session.access_token)
+        : await buscarOrdenSinResolver(concepto.id, session.access_token)
+      if (!montadoRef.current) return
+      if (previa) mostrarResultado(previa)
+      else abrirCheckout(session.access_token)
     } catch (caughtError) {
       setError(caughtError instanceof ApiError ? caughtError.message : 'No se pudo iniciar sesión. Inténtalo nuevamente.')
     } finally {
@@ -155,6 +179,7 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
     try {
       mostrarResultado(await obtenerOrden(pendiente.id, token))
     } catch (caughtError) {
+      if (sesionVencida(caughtError)) return
       setError(caughtError instanceof ApiError ? caughtError.message : 'No se pudo consultar el pago. Inténtalo nuevamente.')
     } finally {
       procesandoRef.current = false

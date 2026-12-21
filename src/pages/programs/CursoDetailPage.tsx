@@ -219,6 +219,14 @@ export default function CursoDetailPage() {
                           )}
                         </motion.button>
 
+                        {concepto && (
+                          <button type="button" aria-expanded={showPaymentMethods}
+                            onClick={() => setShowPaymentMethods(v => !v)}
+                            className="w-full text-sm font-semibold text-primary underline">
+                            Otros medios de pago
+                          </button>
+                        )}
+
                         <AnimatePresence>
                           {showPaymentMethods && (
                             <motion.div

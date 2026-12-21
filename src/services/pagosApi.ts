@@ -3,6 +3,7 @@ import type { ConceptoPagoTarjeta } from '@/types'
 
 export interface OrdenPago {
   id: string
+  concepto_id: string
   estado: 'pendiente' | 'pagada' | 'fallida' | 'anulada' | 'conciliada' | 'pendiente_confirmacion'
   motivo_anulacion: string | null
 }
@@ -31,6 +32,7 @@ interface ConceptoPublico {
   monto: string
   monto_final?: string | null
   descripcion: string | null
+  matricula_automatica?: boolean | null
 }
 
 export function loginAlumno(correo: string, password: string): Promise<{ access_token: string }> {
@@ -45,12 +47,19 @@ export function obtenerOrden(id: string, token: string): Promise<OrdenPago> {
   return apiRequest(`/api/v1/ordenes/${encodeURIComponent(id)}`, { token })
 }
 
+/** Pago de este concepto que quedó sin resolver, aunque se haya hecho en otra ventana o equipo. */
+export async function buscarOrdenSinResolver(conceptoId: string, token: string): Promise<OrdenPago | undefined> {
+  const ordenes = await apiRequest<OrdenPago[]>('/api/v1/ordenes/', { token })
+  return ordenes.find((orden) => orden.concepto_id === conceptoId
+    && (orden.estado === 'pendiente' || orden.estado === 'pendiente_confirmacion'))
+}
+
 export type MedioCulqi = 'tarjeta' | 'yape'
 
-export function crearOrdenTarjeta(conceptoId: string, tokenCulqi: string, token: string, medioPago: MedioCulqi = 'tarjeta'): Promise<OrdenPago> {
+export function crearOrdenTarjeta(concepto: ConceptoPagoTarjeta, tokenCulqi: string, token: string, medioPago: MedioCulqi = 'tarjeta'): Promise<OrdenPago> {
   return apiRequest('/api/v1/ordenes/', {
     method: 'POST',
-    body: { concepto_id: conceptoId, medio_pago: medioPago, token_culqi: tokenCulqi },
+    body: { concepto_id: concepto.id, medio_pago: medioPago, token_culqi: tokenCulqi, monto_esperado: concepto.monto },
     token,
   })
 }
@@ -68,7 +77,8 @@ export async function cargarConceptosTarjeta(): Promise<Record<string, ConceptoP
     // Con matrícula aparte hay dos cobros; este pago cubre solo uno.
     if (propios.some((concepto) => concepto.tipo === 'matricula')) continue
     const curso = propios.find((concepto) => concepto.tipo === 'curso')
-    if (!curso) continue
+    // Sin curso de Chamilo asignado, el alumno pagaría sin quedar matriculado.
+    if (!curso?.matricula_automatica) continue
     porSlug[programa.slug] = {
       id: curso.id,
       monto: Number(curso.monto_final || curso.monto),

@@ -27,7 +27,9 @@ interface CulqiPaymentConfig {
   onError?: (error: string) => void
 }
 
-const CULQI_PUBLIC_KEY = import.meta.env.VITE_CULQI_PUBLIC_KEY as string
+const CULQI_PUBLIC_KEY = import.meta.env.VITE_CULQI_PUBLIC_KEY as string | undefined
+
+export const culqiConfigurado = Boolean(CULQI_PUBLIC_KEY)
 
 export function useCulqi() {
   const { addToast } = useToast()
@@ -67,7 +69,7 @@ export function useCulqi() {
 
   const openCheckout = useCallback((config: CulqiPaymentConfig) => {
     if (!window.Culqi || !CULQI_PUBLIC_KEY) {
-      const message = 'El sistema de pagos no está disponible. Intenta recargar la página.'
+      const message = 'El sistema de pagos no está disponible. Recarga la página o usa otro medio de pago.'
       addToast('error', 'Error', message)
       config.onError?.(message)
       return

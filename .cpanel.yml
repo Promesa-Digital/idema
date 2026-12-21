@@ -10,5 +10,5 @@ deployment:
     - /home/idemaedu/.nvm/versions/node/v20.20.2/bin/npm run build
     - test -f dist/index.html
     - test -f dist/.htaccess
-    - /usr/bin/rsync -a --delete --exclude='.well-known' --exclude='cgi-bin' --exclude='.cpanel' dist/ $DEPLOYPATH
+    - /usr/bin/rsync -a --delete --exclude='.well-known' --exclude='cgi-bin' --exclude='.cpanel' --exclude='/api' dist/ $DEPLOYPATH
     - echo "[deploy $(date '+%F %T')] Done - $(du -sh $DEPLOYPATH | cut -f1)"
