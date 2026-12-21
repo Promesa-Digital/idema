@@ -6,7 +6,7 @@ import Modal from '@/components/ui/Modal'
 import { useCulqi } from '@/hooks/useCulqi'
 import { useToast } from '@/hooks/useToast'
 import { ApiError } from '@/services/apiClient'
-import { buscarOrdenSinResolver, crearOrdenTarjeta, loginAlumno, obtenerOrden, registrarAlumno } from '@/services/pagosApi'
+import { buscarOrdenSinResolver, crearOrdenTarjeta, loginAlumno, obtenerOrden, registrarAlumno, solicitarRecuperacion } from '@/services/pagosApi'
 import type { MedioCulqi, OrdenPago } from '@/services/pagosApi'
 import type { ConceptoPagoTarjeta } from '@/types'
 
@@ -37,6 +37,7 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
   const [pendiente, setPendiente] = useState<OrdenPago | null>(null)
   const [incierto, setIncierto] = useState(false)
   const [error, setError] = useState('')
+  const [aviso, setAviso] = useState('')
   const autenticandoRef = useRef(false)
   const procesandoRef = useRef(false)
   const montadoRef = useRef(false)
@@ -171,6 +172,27 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
     }
   }
 
+  const recuperarPassword = async () => {
+    if (autenticandoRef.current) return
+    const correo = form.correo.trim().toLowerCase()
+    setAviso('')
+    if (!correo) {
+      setError('Escribe tu correo para enviarte el enlace.')
+      return
+    }
+    setError('')
+    autenticandoRef.current = true
+    setAutenticando(true)
+    try {
+      setAviso((await solicitarRecuperacion(correo)).mensaje)
+    } catch (caughtError) {
+      setError(caughtError instanceof ApiError ? caughtError.message : 'No se pudo enviar el enlace. Inténtalo nuevamente.')
+    } finally {
+      autenticandoRef.current = false
+      setAutenticando(false)
+    }
+  }
+
   const consultarEstado = async () => {
     if (!pendiente || procesandoRef.current) return
     procesandoRef.current = true
@@ -228,6 +250,10 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
                   )}
                   <Input label="Correo electrónico" type="email" autoComplete="email" required value={form.correo} onChange={(e) => setForm({ ...form, correo: e.target.value })} />
                   <Input label="Contraseña" type="password" autoComplete={modo === 'nuevo' ? 'new-password' : 'current-password'} minLength={modo === 'nuevo' ? 8 : undefined} hint={modo === 'nuevo' ? 'Mínimo 8 caracteres, un número y un símbolo.' : undefined} required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                  {modo === 'existente' && (
+                    <button type="button" onClick={() => void recuperarPassword()} className="text-sm font-semibold text-primary underline">Olvidé mi contraseña</button>
+                  )}
+                  {aviso && <p role="status" className="text-sm text-slate-700">{aviso}</p>}
                   {modo === 'nuevo' && (
                     <label className="flex items-start gap-3 text-sm text-slate-700">
                       <input type="checkbox" required checked={form.consentimiento} onChange={(e) => setForm({ ...form, consentimiento: e.target.checked })} className="mt-1 h-4 w-4 accent-primary" />

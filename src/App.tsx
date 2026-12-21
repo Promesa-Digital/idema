@@ -27,6 +27,8 @@ const CursosGratisPage = lazy(() => import('./pages/CursosGratisPage'))
 const OrientacionVocacionalPage = lazy(() => import('./pages/OrientacionVocacionalPage'))
 const NoticiasPage = lazy(() => import('./pages/NoticiasPage'))
 const ProgramasPage = lazy(() => import('./pages/programs/ProgramasPage'))
+const VerificarCorreoPage = lazy(() => import('./pages/auth/VerificarCorreoPage'))
+const RestablecerPasswordPage = lazy(() => import('./pages/auth/RestablecerPasswordPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 function App() {
@@ -65,6 +67,9 @@ function App() {
           <Route path="terminos-y-condiciones" element={<LegalPage />} />
           <Route path="libro-reclamaciones" element={<LibroReclamacionesPage />} />
           <Route path="eliminar-cuenta" element={<EliminarCuentaPage />} />
+          {/* Enlaces que envía el backend por correo */}
+          <Route path="verificar-correo" element={<VerificarCorreoPage />} />
+          <Route path="restablecer-password" element={<RestablecerPasswordPage />} />
           {/* 404 */}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
