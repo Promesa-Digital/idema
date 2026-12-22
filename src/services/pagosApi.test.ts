@@ -3,7 +3,7 @@ import { cargarConceptosTarjeta } from './pagosApi'
 
 afterEach(() => { vi.unstubAllGlobals() })
 
-it('solo ofrece cursos con matrícula automática y sin matrícula aparte', async () => {
+it('ofrece todos los cursos sin matrícula aparte e indica si la matrícula es automática', async () => {
   const programa = (id: string, tipo = 'curso') => ({ id, slug: id, nombre: id, tipo })
   const concepto = (programa_id: string, extra = {}) => ({
     id: `c-${programa_id}`, programa_id, tipo: 'curso', monto: '150.00', monto_final: '120.00', descripcion: null, matricula_automatica: true, ...extra,
@@ -16,5 +16,9 @@ it('solo ofrece cursos con matrícula automática y sin matrícula aparte', asyn
     ],
   }
   vi.stubGlobal('fetch', vi.fn(async (path: string) => new Response(JSON.stringify(datos[path]), { headers: { 'content-type': 'application/json' } })))
-  expect(await cargarConceptosTarjeta()).toEqual({ listo: { id: 'c-listo', monto: 120, descripcion: 'listo' } })
+  expect(await cargarConceptosTarjeta()).toEqual({
+    listo: { id: 'c-listo', monto: 120, descripcion: 'listo', matriculaAutomatica: true },
+    'sin-chamilo': { id: 'c-sin-chamilo', monto: 120, descripcion: 'sin-chamilo', matriculaAutomatica: false },
+    'backend-antiguo': { id: 'c-backend-antiguo', monto: 120, descripcion: 'backend-antiguo', matriculaAutomatica: false },
+  })
 })

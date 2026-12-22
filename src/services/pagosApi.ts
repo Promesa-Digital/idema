@@ -89,12 +89,13 @@ export async function cargarConceptosTarjeta(): Promise<Record<string, ConceptoP
     // Con matrícula aparte hay dos cobros; este pago cubre solo uno.
     if (propios.some((concepto) => concepto.tipo === 'matricula')) continue
     const curso = propios.find((concepto) => concepto.tipo === 'curso')
-    // Sin curso de Chamilo asignado, el alumno pagaría sin quedar matriculado.
-    if (!curso?.matricula_automatica) continue
+    if (!curso) continue
     porSlug[programa.slug] = {
       id: curso.id,
       monto: Number(curso.monto_final || curso.monto),
       descripcion: curso.descripcion || programa.nombre,
+      // Without an LMS mapping the payment is still accepted; staff enrolls by hand.
+      matriculaAutomatica: curso.matricula_automatica === true,
     }
   }
   return porSlug
