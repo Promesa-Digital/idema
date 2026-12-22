@@ -183,13 +183,12 @@ export default function CartDrawer() {
                             </div>
                             <span className="font-bold text-deep">S/.{(item.price * item.quantity).toFixed(2)}</span>
                           </div>
-                          {(conceptos[item.product.slug] || item.product.culqiLink) && (
+                          {conceptos[item.product.slug] && (
                             <motion.button
                               whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                               onClick={() => {
                                 const concepto = conceptos[item.product.slug]
                                 if (concepto) setPagoTarjeta({ concepto, identifier: `${item.product.slug}|${item.modality ?? ''}` })
-                                else window.open(item.product.culqiLink, '_blank', 'noopener,noreferrer')
                               }}
                               className="w-full mt-3 py-2.5 bg-gradient-to-r from-primary to-accent text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-primary/30 transition-all duration-300"
                             >

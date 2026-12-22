@@ -48,10 +48,6 @@ export default function CursoDetailPage() {
       setPagandoConTarjeta(true)
       return
     }
-    if (curso.culqiLink) {
-      window.open(curso.culqiLink, '_blank', 'noopener,noreferrer')
-      return
-    }
     setShowPaymentMethods(v => !v)
   }
 
@@ -211,8 +207,8 @@ export default function CursoDetailPage() {
                           onClick={handlePaymentClick}
                           className="w-full py-4 bg-gradient-to-r from-primary to-accent text-white font-bold rounded-xl flex items-center justify-center gap-3 hover:shadow-lg hover:shadow-primary/30 transition-all duration-300">
                           <FaCreditCard className="text-lg" />
-                          {concepto ? 'Pagar con tarjeta o Yape' : curso.culqiLink ? 'Pagar con Culqi' : 'Medios de Pago'}
-                          {!concepto && !curso.culqiLink && (
+                          {concepto ? 'Pagar con tarjeta o Yape' : 'Medios de Pago'}
+                          {!concepto && (
                             <motion.span animate={{ rotate: showPaymentMethods ? 0 : 180 }} transition={{ duration: 0.2 }}>
                               <FaChevronUp className="text-sm" />
                             </motion.span>
