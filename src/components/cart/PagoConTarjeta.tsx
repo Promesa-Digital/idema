@@ -21,8 +21,10 @@ const MENSAJE_INCIERTO = 'No pudimos confirmar si el pago se realizó. No vuelva
 const YAPE_MAXIMO = 2000
 const MENSAJE_SESION = 'Tu sesión venció. Vuelve a ingresar para continuar.'
 const MENSAJE_APROBADO = 'Pago aprobado. En unos minutos te llega a tu correo el acceso al aula virtual.'
+const MENSAJE_APROBADO_MANUAL = 'Pago aprobado. Un asesor te enviará a tu correo el acceso al aula virtual en un plazo de 24 horas hábiles.'
 
 export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTarjetaProps) {
+  const mensajeAprobado = concepto.matriculaAutomatica ? MENSAJE_APROBADO : MENSAJE_APROBADO_MANUAL
   const { openCheckout } = useCulqi()
   const { addToast } = useToast()
   const [modo, setModo] = useState<'nuevo' | 'existente'>('nuevo')
@@ -63,7 +65,7 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
     if (orden.estado === 'pagada' || orden.estado === 'conciliada') {
       setPendiente(null)
       setAprobado(true)
-      addToast('success', 'Pago aprobado', MENSAJE_APROBADO)
+      addToast('success', 'Pago aprobado', mensajeAprobado)
       onPaid?.()
     } else if (orden.estado === 'pendiente' || orden.estado === 'pendiente_confirmacion') {
       setPendiente(orden)
@@ -225,7 +227,7 @@ export default function PagoConTarjeta({ concepto, onClose, onPaid }: PagoConTar
         )}
         {aprobado ? (
           <>
-            <p ref={mensajeRef} tabIndex={-1} role="status" className="rounded-lg bg-green-50 p-4 text-green-800">{MENSAJE_APROBADO}</p>
+            <p ref={mensajeRef} tabIndex={-1} role="status" className="rounded-lg bg-green-50 p-4 text-green-800">{mensajeAprobado}</p>
             <Button fullWidth onClick={onClose}>Cerrar</Button>
           </>
         ) : (

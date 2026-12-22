@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PagoConTarjeta from './PagoConTarjeta'
 import { ToastProvider } from '@/context/ToastContext'
 
-const concepto = { id: 'con-1', monto: 150, descripcion: 'Bioseguridad' }
+const concepto = { id: 'con-1', monto: 150, descripcion: 'Bioseguridad', matriculaAutomatica: true }
 const orden = (estado: string, extra = {}) => ({ id: 'ord-1', concepto_id: 'con-1', estado, motivo_anulacion: null, ...extra })
 
 type Respuesta = [status: number, body: unknown]
@@ -39,9 +39,9 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const montar = (onPaid = vi.fn()) => ({
+const montar = (onPaid = vi.fn(), datos = concepto) => ({
   onPaid,
-  ...render(<ToastProvider><PagoConTarjeta concepto={concepto} onClose={vi.fn()} onPaid={onPaid} /></ToastProvider>),
+  ...render(<ToastProvider><PagoConTarjeta concepto={datos} onClose={vi.fn()} onPaid={onPaid} /></ToastProvider>),
 })
 
 async function ingresar() {
@@ -70,6 +70,16 @@ describe('PagoConTarjeta', () => {
     expect(llamadas.find((l) => l.ruta === RUTAS.crear)?.body).toEqual({
       concepto_id: 'con-1', medio_pago: 'tarjeta', token_culqi: 'tkn_1', monto_esperado: 150,
     })
+  })
+
+  it('sin matrícula automática avisa que un asesor envía el acceso', async () => {
+    respuestas[RUTAS.crear] = [[201, orden('pagada')]]
+    montar(vi.fn(), { ...concepto, matriculaAutomatica: false })
+    await ingresar()
+    await pagarEnCulqi()
+    const mensaje = await screen.findByRole('status')
+    expect(mensaje.textContent).toContain('Un asesor te enviará a tu correo el acceso')
+    expect(mensaje.textContent).not.toContain('En unos minutos')
   })
 
   it('al volver a abrir la ventana recupera el pago pendiente y no abre Culqi', async () => {

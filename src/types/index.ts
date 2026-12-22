@@ -12,6 +12,8 @@ export interface ConceptoPagoTarjeta {
   id: string
   monto: number
   descripcion: string
+  /** False when the course has no LMS mapping yet: staff enrolls the student by hand. */
+  matriculaAutomatica: boolean
 }
 
 export interface Carrera {
