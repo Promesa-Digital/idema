@@ -73,6 +73,8 @@ const DescuentosAdminPage = lazy(() => import('./pages/admin/DescuentosAdminPage
 const LeadsAdminPage = lazy(() => import('./pages/admin/LeadsAdminPage'))
 const UsuariosAdminPage = lazy(() => import('./pages/admin/UsuariosAdminPage'))
 const ConceptosAdminPage = lazy(() => import('./pages/admin/ConceptosAdminPage'))
+const OrdenesAdminPage = lazy(() => import('./pages/admin/OrdenesAdminPage'))
+const CuentasAlumnoAdminPage = lazy(() => import('./pages/admin/CuentasAlumnoAdminPage'))
 const ReportesAdminPage = lazy(() => import('./pages/admin/ReportesAdminPage'))
 const AlumnoLoginPage = lazy(() => import('./pages/alumno/AlumnoLoginPage'))
 const AlumnoRegistroPage = lazy(() => import('./pages/alumno/AlumnoRegistroPage'))
@@ -172,7 +174,7 @@ function App() {
             path="ordenes"
             element={
               <ProtectedRoute allowedRoles={rolesDeRuta('/admin/ordenes')}>
-                <ModuleUnderDevelopmentPage />
+                <OrdenesAdminPage />
               </ProtectedRoute>
             }
           />
@@ -244,7 +246,7 @@ function App() {
             path="alumnos"
             element={
               <ProtectedRoute allowedRoles={rolesDeRuta('/admin/alumnos')}>
-                <ModuleUnderDevelopmentPage />
+                <CuentasAlumnoAdminPage />
               </ProtectedRoute>
             }
           />
