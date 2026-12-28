@@ -1,3 +1,12 @@
+export const API_TOKEN_STORAGE_KEY = 'idema_admin_token'
+
+// Same origin by default: production serves the API under /api/v1 and only sets
+// VITE_CULQI_PUBLIC_KEY. Local dev reaches the backend through the Vite proxy or VITE_API_URL.
+export const API_BASE_URL = ((import.meta.env.VITE_API_URL as string | undefined) || '').replace(
+  /\/$/,
+  '',
+)
+
 interface ApiErrorPayload {
   detail?: string | Array<{ msg?: string }>
   message?: string
@@ -20,6 +29,14 @@ export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   token?: string | null
 }
 
+function getStoredToken(): string | null {
+  try {
+    return localStorage.getItem(API_TOKEN_STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
 function getErrorMessage(payload: unknown, fallback: string): string {
   if (typeof payload === 'string' && payload.trim()) return payload
   if (!payload || typeof payload !== 'object') return fallback
@@ -39,7 +56,7 @@ function getErrorMessage(payload: unknown, fallback: string): string {
 }
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  const { body, token, headers: customHeaders, ...requestOptions } = options
+  const { body, token = getStoredToken(), headers: customHeaders, ...requestOptions } = options
   const headers = new Headers(customHeaders)
   const isFormData = body instanceof FormData
 
@@ -52,14 +69,14 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 
   let response: Response
   try {
-    response = await fetch(path, {
+    response = await fetch(`${API_BASE_URL}${path}`, {
       ...requestOptions,
       headers,
       body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
     })
   } catch {
     const message = navigator.onLine
-      ? 'El sistema de pagos no está disponible. Inténtalo en unos minutos.'
+      ? 'El servicio no está disponible. Inténtalo en unos minutos.'
       : 'No tienes conexión a internet. Revisa tu red e inténtalo nuevamente.'
     throw new ApiError(message, 0, null)
   }
