@@ -15,7 +15,7 @@ Branch: feat/recuperar-panel (worktree idema-worktrees/recuperar-panel), base or
 ## Tasks
 
 - T1 [S1-S4] Resolve conflicts and integrate checkout into dev's catalog-based course page and cart. Route: delegated (context backstop of the parent session). Status: done (uncommitted, staged); tsc/build/eslint green, vitest 233/236 (3 AdminModuleNav failures pre-existing on dev).
-- T2 [S5] Local run and visual check, then PR. Route: inline. Status: pending.
+- T2 [S5] Local run and visual check, then PR. Route: inline. Status: local check done; PR and deploy pending approval. Commit efee4dd (T1).
 
 ## Log
 
@@ -23,3 +23,4 @@ Branch: feat/recuperar-panel (worktree idema-worktrees/recuperar-panel), base or
 - L2 Earlier context (2026-12-22/23): the panel was never deployed; on 2026-11-05 dev was merged into main without deploying, and on 2026-12-02 Just-0 restored main's content to production (ede3528) to ship two small fixes, keeping dev intact. Dry run of `git revert a9a53dc` on 1419e32: 9 conflicts, 195 files +20188/-483.
 - L3 Production web `.env` defines only VITE_CULQI_PUBLIC_KEY (checked 2026-12-24), hence S3.
 - L4 (2026-12-28) T1: 9 conflicts resolved and staged. Auth pages use dev's authApi + standalone routes with noindex; nested Layout duplicates removed. Cart/course page use hooks/useCart, usePublicCatalog and main's Culqi checkout. jsdom ^30.1.0 (engine wants node >=22.22.2, local 22.22.1 works). AdminModuleNav.test.tsx fails identically on a9a53dc^ (modules flagged enDesarrollo render without links).
+- L5 (2026-12-28) Local run against the production public API (temporary proxy config, removed): course page shows "Pagar con tarjeta o Yape"; /admin redirects to /admin/login "Panel administrativo"; /api/v1/health 200, /auth/me 401 without session. Production DB has 1 staff account (ADMIN_SISTEMA). No public link to /admin in the site footer.
