@@ -202,7 +202,6 @@ export const ADMIN_MODULES: AdminModule[] = [
     icon: FiCreditCard,
     group: 'finanzas',
     allowedRoles: ['administracion', 'admin_sistema'],
-    enDesarrollo: true,
   },
   {
     label: 'Comprobantes',

@@ -54,7 +54,6 @@ describe('integridad del registro', () => {
       '/admin/electivos',
       '/admin/matriculas',
       '/admin/alumnos',
-      '/admin/ordenes',
       '/admin/comprobantes',
       '/admin/conciliaciones',
     ])

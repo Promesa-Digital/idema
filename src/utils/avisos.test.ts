@@ -118,24 +118,8 @@ describe('detectarAvisos: combos sin precio', () => {
 })
 
 describe('detectarAvisos: conceptos sin enlace', () => {
-  it('avisa del concepto de pago sin enlace', () => {
+  it('no avisa del concepto de pago sin enlace: se cobra con el checkout de Culqi en la web', () => {
     const avisos = detectarAvisos({ conceptos: [concepto({ enlace_pago: null })] }, HOY)
-    expect(avisos[0].id).toBe('conceptos-sin-enlace')
-  })
-
-  it('no avisa de los gratuitos, que no se cobran', () => {
-    const avisos = detectarAvisos(
-      { conceptos: [concepto({ tipo: 'gratuito', monto: '0.00', enlace_pago: null })] },
-      HOY,
-    )
-    expect(avisos).toEqual([])
-  })
-
-  it('no avisa de los inactivos', () => {
-    const avisos = detectarAvisos(
-      { conceptos: [concepto({ enlace_pago: null, estado: 'inactivo' })] },
-      HOY,
-    )
     expect(avisos).toEqual([])
   })
 })
@@ -226,7 +210,6 @@ describe('detectarAvisos: orden', () => {
     )
     expect(avisos.map((aviso) => aviso.id)).toEqual([
       'combos-sin-precio',
-      'conceptos-sin-enlace',
       'descuentos-en-conflicto',
       'popups-vencidos',
     ])

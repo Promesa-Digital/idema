@@ -258,8 +258,7 @@ export default function ConceptosAdminPage() {
       total: conceptos.length,
       activos: conceptos.filter((concepto) => concepto.estado === 'activo').length,
       inactivos: conceptos.filter((concepto) => concepto.estado === 'inactivo').length,
-      // Un concepto de pago sin enlace no se puede cobrar: es el error que más duele.
-      sinEnlace: dePago.filter((concepto) => !concepto.enlace_pago).length,
+      dePago: dePago.length,
     }
   }, [conceptos])
 
@@ -451,16 +450,13 @@ export default function ConceptosAdminPage() {
       {
         key: 'cobro',
         header: 'Cobro',
-        sortValue: (concepto) => (concepto.enlace_pago ? 1 : 0),
+        sortValue: (concepto) => (concepto.tipo === 'gratuito' ? 0 : 1),
         render: (concepto) =>
           concepto.tipo === 'gratuito' ? (
             <span className="text-sm text-slate-400">No aplica</span>
-          ) : concepto.enlace_pago ? (
-            <Badge variant="emerald">Con enlace</Badge>
           ) : (
-            // Un concepto de pago sin enlace no se puede cobrar: hay que verlo en la tabla,
-            // no descubrirlo cuando el alumno intenta pagar.
-            <Badge variant="amber">Sin enlace</Badge>
+            // Paid concepts are charged through the embedded Culqi checkout; a payment link is optional.
+            <Badge variant="emerald">Culqi en la web</Badge>
           ),
       },
       {
@@ -645,24 +641,18 @@ export default function ConceptosAdminPage() {
               { etiqueta: 'Total', valor: resumen.total, destacado: true },
               { etiqueta: 'Activos', valor: resumen.activos },
               { etiqueta: 'Inactivos', valor: resumen.inactivos },
-              {
-                etiqueta: 'Sin enlace de pago',
-                valor: resumen.sinEnlace,
-                alerta: resumen.sinEnlace > 0,
-              },
+              { etiqueta: 'De pago', valor: resumen.dePago },
             ].map((dato) => (
               <div
                 key={dato.etiqueta}
-                className={`rounded-xl border bg-white px-4 py-3 ${
-                  dato.alerta ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200'
-                }`}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-3"
               >
                 <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   {dato.etiqueta}
                 </dt>
                 <dd
                   className={`mt-1 text-2xl font-bold ${
-                    dato.alerta ? 'text-amber-700' : dato.destacado ? 'text-primary' : 'text-dark'
+                    dato.destacado ? 'text-primary' : 'text-dark'
                   }`}
                 >
                   {dato.valor}
@@ -898,7 +888,7 @@ export default function ConceptosAdminPage() {
             }}
             error={errores.enlacePago}
             placeholder="https://..."
-            hint="Enlace de Culqi u otra pasarela. El monto continúa administrándose en EDU-09."
+            hint="Opcional. Los cursos se cobran con Culqi dentro de la web; no hace falta un enlace."
             disabled={isSaving}
             containerClassName="sm:col-span-2"
           />

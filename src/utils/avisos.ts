@@ -51,20 +51,6 @@ export function detectarAvisos(datos: DatosAvisos, hoy = new Date()): AvisoPanel
     })
   }
 
-  const conceptosSinEnlace = (datos.conceptos ?? []).filter(
-    (concepto) =>
-      concepto.estado === 'activo' && concepto.tipo !== 'gratuito' && !concepto.enlace_pago,
-  )
-  if (conceptosSinEnlace.length > 0) {
-    avisos.push({
-      id: 'conceptos-sin-enlace',
-      ruta: '/admin/conceptos-cobro',
-      titulo: `${conceptosSinEnlace.length} concepto(s) de pago sin enlace`,
-      consecuencia: 'El alumno llega al pago y no hay a dónde enviarlo.',
-      cantidad: conceptosSinEnlace.length,
-    })
-  }
-
   // Dos descuentos activos sobre el mismo concepto: el backend se queda con el más
   // reciente, así que el precio que ve el alumno depende del orden de creación.
   const activosPorConcepto = new Map<string, number>()
