@@ -17,7 +17,14 @@ import {
   obtenerOrden,
 } from '@/services/ordenesApi'
 import type { OrdenesFiltros } from '@/services/ordenesApi'
+import { listarCombosAdmin, listarCombosPublicos } from '@/services/combosApi'
+import { listarConceptos } from '@/services/conceptosApi'
+import { listarCuentasAlumno } from '@/services/cuentasAlumnoApi'
+import { listarProgramas, listarProgramasPublicos } from '@/services/programasApi'
+import { enlaceWhatsApp, nombreAlumno, nombreCurso } from '@/utils/ordenDetalle'
 import type {
+  ConceptoCobroBackend,
+  CuentaAlumnoBackend,
   OrdenPagoBackend,
   OrdenPagoEstado,
   OrdenPagoMedioPago,
@@ -85,6 +92,38 @@ function formatDate(value: string | null): string {
   return Number.isNaN(date.getTime()) ? value : DATE_TIME_FORMATTER.format(date)
 }
 
+function AlumnoDetalle({ cuenta, alumnoId }: { cuenta?: CuentaAlumnoBackend; alumnoId: string }) {
+  if (!cuenta) {
+    return (
+      <DetailItem label="Alumno ID" fullWidth>
+        <span className="font-mono text-xs">{alumnoId}</span>
+      </DetailItem>
+    )
+  }
+  const whatsapp = enlaceWhatsApp(cuenta.telefono)
+  const enlace = 'font-semibold text-deep underline decoration-deep/30 underline-offset-2 hover:decoration-deep'
+  return (
+    <>
+      <DetailItem label="Alumno" fullWidth>{nombreAlumno(cuenta)}</DetailItem>
+      <DetailItem label="DNI">{cuenta.dni}</DetailItem>
+      <DetailItem label="Cuenta">{cuenta.estado === 'activa' ? 'Activa' : 'Inactiva'}</DetailItem>
+      <DetailItem label="Correo">
+        <a href={`mailto:${cuenta.correo}`} className={`break-all ${enlace}`}>{cuenta.correo}</a>
+        {cuenta.correo_verificado_at ? '' : ' (sin verificar)'}
+      </DetailItem>
+      <DetailItem label="Teléfono">
+        {whatsapp ? (
+          <a href={whatsapp} target="_blank" rel="noreferrer" className={enlace}>{cuenta.telefono} (WhatsApp)</a>
+        ) : (
+          cuenta.telefono || '—'
+        )}
+      </DetailItem>
+      <DetailItem label="Cuenta creada">{formatDate(cuenta.created_at)}</DetailItem>
+      <DetailItem label="Consentimiento de datos">{cuenta.consentimiento_datos ? 'Vigente' : 'No vigente'}</DetailItem>
+    </>
+  )
+}
+
 function truncateId(id: string): string {
   return `${id.slice(0, 8)}…`
 }
@@ -130,6 +169,36 @@ export default function OrdenesAdminPage() {
   const [orderToConfirm, setOrderToConfirm] = useState<OrdenPagoBackend | null>(null)
   const [confirmationError, setConfirmationError] = useState('')
   const [isConfirming, setIsConfirming] = useState(false)
+  const [cuentas, setCuentas] = useState<Map<string, CuentaAlumnoBackend>>(new Map())
+  const [conceptos, setConceptos] = useState<Map<string, ConceptoCobroBackend>>(new Map())
+  const [programas, setProgramas] = useState<Map<string, string>>(new Map())
+  const [combos, setCombos] = useState<Map<string, string>>(new Map())
+
+  // Reference data to show who paid and for what. Each list is optional: if one fails,
+  // the table falls back to the raw IDs instead of failing.
+  useEffect(() => {
+    let isActive = true
+    void Promise.allSettled([
+      listarCuentasAlumno(),
+      listarConceptos(),
+      listarProgramas().catch(() => listarProgramasPublicos()),
+      listarCombosAdmin().catch(() => listarCombosPublicos()),
+    ]).then(([cuentasRes, conceptosRes, programasRes, combosRes]) => {
+      if (!isActive) return
+      if (cuentasRes.status === 'fulfilled') setCuentas(new Map(cuentasRes.value.map((c) => [c.id, c])))
+      if (conceptosRes.status === 'fulfilled') setConceptos(new Map(conceptosRes.value.map((c) => [c.id, c])))
+      if (programasRes.status === 'fulfilled') setProgramas(new Map(programasRes.value.map((p) => [p.id, p.nombre])))
+      if (combosRes.status === 'fulfilled') setCombos(new Map(combosRes.value.map((c) => [c.id, c.nombre])))
+    })
+    return () => {
+      isActive = false
+    }
+  }, [])
+
+  const cursoDe = useCallback(
+    (order: OrdenPagoBackend) => nombreCurso(conceptos.get(order.concepto_id), programas, combos),
+    [conceptos, programas, combos],
+  )
 
   useEffect(() => {
     let isActive = true
@@ -251,11 +320,24 @@ export default function OrdenesAdminPage() {
       {
         key: 'alumno_id',
         header: 'Alumno',
-        render: (order) => (
-          <span title={order.alumno_id} className="font-mono text-xs">
-            {truncateId(order.alumno_id)}
-          </span>
-        ),
+        render: (order) => {
+          const cuenta = cuentas.get(order.alumno_id)
+          return cuenta ? (
+            <div>
+              <p className="font-semibold text-dark">{nombreAlumno(cuenta)}</p>
+              <p className="text-xs text-slate-500">DNI {cuenta.dni}</p>
+            </div>
+          ) : (
+            <span title={order.alumno_id} className="font-mono text-xs">
+              {truncateId(order.alumno_id)}
+            </span>
+          )
+        },
+      },
+      {
+        key: 'curso',
+        header: 'Curso',
+        render: (order) => cursoDe(order) ?? <span className="text-slate-400">—</span>,
       },
       {
         key: 'acciones',
@@ -279,7 +361,7 @@ export default function OrdenesAdminPage() {
         ),
       },
     ],
-    [openCancellation, openConfirmation, openDetail],
+    [cuentas, cursoDe, openCancellation, openConfirmation, openDetail],
   )
 
   const handleFilter = (event: FormEvent<HTMLFormElement>) => {
@@ -527,12 +609,10 @@ export default function OrdenesAdminPage() {
                 '—'
               )}
             </DetailItem>
-            <DetailItem label="Alumno ID">
-              <span className="font-mono text-xs">{detailOrder.alumno_id}</span>
+            <DetailItem label="Curso" fullWidth>
+              {cursoDe(detailOrder) ?? <span className="font-mono text-xs">{detailOrder.concepto_id}</span>}
             </DetailItem>
-            <DetailItem label="Concepto ID">
-              <span className="font-mono text-xs">{detailOrder.concepto_id}</span>
-            </DetailItem>
+            <AlumnoDetalle cuenta={cuentas.get(detailOrder.alumno_id)} alumnoId={detailOrder.alumno_id} />
             <DetailItem label="Descuento ID">
               {detailOrder.descuento_id ? (
                 <span className="font-mono text-xs">{detailOrder.descuento_id}</span>
