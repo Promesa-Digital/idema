@@ -5,7 +5,7 @@ import { FiCheckCircle, FiLock } from 'react-icons/fi'
 import { Link, useSearchParams } from 'react-router-dom'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
-import { restablecerPassword } from '@/services/pagosApi'
+import { restablecerPassword } from '@/services/authApi'
 import { ApiError } from '@/services/apiClient'
 
 export default function RestablecerPasswordPage() {
@@ -36,8 +36,8 @@ export default function RestablecerPasswordPage() {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center bg-surface px-4 py-12">
-      <Helmet><title>Nueva contraseña - Instituto IDEMA</title><meta name="robots" content="noindex" /></Helmet>
+    <main className="grid min-h-screen place-items-center bg-surface px-4 py-12">
+      <Helmet><title>Nueva contraseña - Instituto IDEMA</title></Helmet>
       <section className="w-full max-w-md rounded-2xl bg-white p-7 shadow-xl sm:p-9">
         <div className="text-center">
           <div className={`mx-auto grid h-14 w-14 place-items-center rounded-2xl ${message ? 'bg-emerald-50 text-emerald-600' : 'bg-primary/10 text-primary'}`}>{message ? <FiCheckCircle className="h-7 w-7" /> : <FiLock className="h-6 w-6" />}</div>
@@ -54,8 +54,8 @@ export default function RestablecerPasswordPage() {
           </form>
         )}
 
-        <Link to="/" className="mt-7 block text-center text-sm font-semibold text-primary hover:underline">Ir al inicio</Link>
+        <div className="mt-7 flex flex-wrap justify-center gap-5 text-sm"><Link to="/" className="font-semibold text-slate-500 hover:text-dark">Ir al inicio</Link><Link to="/alumno/login" className="font-semibold text-primary hover:underline">Ingresar como alumno</Link><Link to="/admin/login" className="font-semibold text-slate-500 hover:text-dark">Ingresar como personal</Link></div>
       </section>
-    </div>
+    </main>
   )
 }
