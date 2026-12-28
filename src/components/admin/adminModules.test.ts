@@ -53,7 +53,6 @@ describe('integridad del registro', () => {
     expect(ADMIN_MODULES.filter((modulo) => modulo.enDesarrollo).map((modulo) => modulo.path)).toEqual([
       '/admin/electivos',
       '/admin/matriculas',
-      '/admin/alumnos',
       '/admin/comprobantes',
       '/admin/conciliaciones',
     ])

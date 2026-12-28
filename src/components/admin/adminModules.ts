@@ -192,7 +192,6 @@ export const ADMIN_MODULES: AdminModule[] = [
     icon: FiUsers,
     group: 'estudiantes',
     allowedRoles: ['ventas', 'academico', 'administracion', 'admin_sistema'],
-    enDesarrollo: true,
   },
 
   {
