@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   ADMIN_MODULES,
@@ -127,5 +129,16 @@ describe('rolesDeRuta', () => {
         expect(puedeEntrar, `${rol} → ${modulo.label}`).toBe(visibles.has(modulo.path))
       }
     }
+  })
+})
+
+describe('rutas de los módulos habilitados', () => {
+  it('ningún módulo habilitado en el menú abre la página de módulo en desarrollo', () => {
+    const app = readFileSync(resolve(__dirname, '../../App.tsx'), 'utf-8')
+    const rutasEnDesarrollo = [...app.matchAll(/path="([^"]+)"\s*element=\{[\s\S]*?<\/ProtectedRoute>/g)]
+      .filter((bloque) => bloque[0].includes('<ModuleUnderDevelopmentPage'))
+      .map((bloque) => `/admin/${bloque[1]}`)
+    const habilitadas = getEnabledAdminModules('admin_sistema').map((modulo) => modulo.path)
+    expect(habilitadas.filter((ruta) => rutasEnDesarrollo.includes(ruta))).toEqual([])
   })
 })
