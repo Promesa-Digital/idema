@@ -15,6 +15,8 @@ function collectFiles(directory) {
 
 for (const file of collectFiles(sourceRoot.pathname)) {
   if (!extensions.has(extname(file))) continue
+  // Tests use made-up paths that never reach the site.
+  if (/\.test\.tsx?$/.test(file)) continue
 
   const lines = readFileSync(file, 'utf8').split('\n')
   lines.forEach((line, index) => {

@@ -26,6 +26,11 @@
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() { dataLayer.push(arguments); }
+      // Email links (/verificar-correo, /restablecer-password) carry a one-time token in the
+      // URL. Opt out of Analytics for the whole page load so the token never leaves the site.
+      if (new URLSearchParams(window.location.search).has('token')) {
+        window['ga-disable-G-0Y93Y3V0JR'] = true;
+      }
       gtag('js', new Date());
       gtag('config', 'G-0Y93Y3V0JR');
     </script>
