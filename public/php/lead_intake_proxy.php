@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 // ---------------- Config ----------------
 const SECRETS_FILE         = '/home/idemaedu/idema_secrets.php';
-const LEAD_ASESOR_USERNAME = 'geralhanari@gmail.com';
+const LEAD_ASESOR_USERNAME = 'rodolfo.tejada@idema.edu.pe';
 const CRM_ENDPOINT         = 'https://leads.idema.edu.pe/api/public/lead-intake';
 const TIMEOUT_SECONDS      = 10;
 
