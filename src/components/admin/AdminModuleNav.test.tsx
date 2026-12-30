@@ -29,9 +29,17 @@ describe('AdminModuleNav', () => {
     const finanzas = screen.getByRole('group', { name: 'Finanzas' })
     expect(within(finanzas).getAllByRole('link').map((a) => a.textContent)).toEqual([
       'Órdenes de pago',
-      'Comprobantes',
-      'Conciliación de pagos',
     ])
+  })
+
+  it('muestra sin enlace los módulos en desarrollo', () => {
+    renderNav('admin_sistema')
+
+    const finanzas = screen.getByRole('group', { name: 'Finanzas' })
+    for (const nombre of ['Comprobantes', 'Conciliación de pagos']) {
+      expect(within(finanzas).getByText(nombre)).toBeInTheDocument()
+      expect(within(finanzas).queryByRole('link', { name: nombre })).not.toBeInTheDocument()
+    }
   })
 
   it('no dibuja grupos que el rol no puede ver', () => {
@@ -56,9 +64,9 @@ describe('AdminModuleNav', () => {
   })
 
   it('no muestra contador en los módulos sin pendientes', () => {
-    renderNav('administracion', { '/admin/ordenes': 3 })
+    renderNav('administracion', { '/admin/leads': 3 })
 
-    expect(screen.getByRole('link', { name: /^Comprobantes$/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Órdenes de pago$/ })).toBeInTheDocument()
   })
 
   it('corta los contadores enormes en 99+ para no romper la fila', () => {
